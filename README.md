@@ -1,3 +1,5 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Repo for *Concurrent Entanglement Routing for Quantum Networks: Model and Designs*
 
 ## Abstract
