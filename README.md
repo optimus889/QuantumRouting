@@ -43,7 +43,7 @@ apt install maven python3 python3-pip texlive fonts-linuxlibertine ttf-mscorefon
 # if you use other OSes: please try installing by yourself, or try our docker image without GUI. No influences on the final simulation results. 
 
 # 2. Download source codes
-git clone https://github.com/sshi27/QuantumRouting
+git clone https://github.com/optimus889/QuantumRouting.git
 git clone https://github.com/sshi27/plot
 
 # 3. Run the plot daemon
@@ -65,34 +65,30 @@ mvn exec:java -D"exec.mainClass"="quantum.Plot"
 # 6. Figures are under ../plot/dist
 ```
 
-## Run demo in Docker and without GUI
+## Run headless with Docker
+
+Run these commands from the repository root. Docker compiles the local `pom.xml` and `src/`, including uncommitted changes. Rebuild after editing them. The build downloads the base image and Maven dependencies without cloning any repositories.
+
+For figures, first start an existing plotter on the host with `(cd ../plot && python3 file-watcher.py) &` after installing its dependencies as described above. Simulation alone needs no Python plotter.
 
 ```bash
-# 0. Download source codes
-git clone https://github.com/sshi27/QuantumRouting
-cd QuantumRouting
-
-# 1. run container
-docker build -t quantum_routing . && docker run -it --rm quantum_routing bash
-# This takes some time (typically < 10min), subject to your Internet bandwidth and processing power of your machine. 
-# In this step, a brand new minimal Ubuntu 20.04 is pulled as the base docker image,
-# and our simulator and figure plotter are pulled from the Internet and initialized. 
-
-# 2. Run the plot daemon
-cd plot
-python3 file-watcher.py &
-
-# 3. Run all simulations
-cd ../QuantumRouting
-mvn exec:java -D"exec.mainClass"="quantum.Main"
- # A warning should appear, input `Y` and press [Enter]
-
-# 4. Plot all experimental figures in our paper
-mvn exec:java -D"exec.mainClass"="quantum.AnalyticalPlot"
-mvn exec:java -D"exec.mainClass"="quantum.Plot"
-
-# 5. Figures are under ../plot/dist
+docker build -t quantum_routing .
+mkdir -p dist ../plot
+docker run -it --rm \
+  -v "$PWD/dist:/root/QuantumRouting/dist" \
+  -v "$PWD/../plot:/root/plot" \
+  quantum_routing
 ```
+
+Inside the container, run the following commands in order. Enter `Y` at the GUI prompt. The last two commands generate plotting data. Wait for the plotter to finish each figure before generating the next one.
+
+```bash
+mvn exec:java -Dexec.mainClass=quantum.Main
+mvn exec:java -Dexec.mainClass=quantum.AnalyticalPlot
+mvn exec:java -Dexec.mainClass=quantum.Plot
+```
+
+The host keeps logs in `dist/` and plot data in `../plot/last-plot-data.json`. The optional host plotter writes figures to `../plot/dist/`.
 
 ## Hacking the code
 Each algorithm under `quantum/algorithm` directory is an individual algorithm, or a set of similar algorithms.

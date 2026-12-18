@@ -1,8 +1,11 @@
-FROM ubuntu:focal
-ENV DEBIAN_FRONTEND=noninteractive
+FROM maven:3.9-eclipse-temurin-11
 
-RUN     apt update && apt install maven git python3 python3-pip texlive fonts-linuxlibertine ttf-mscorefonts-installer -y && cd /root && git clone https://github.com/sshi27/QuantumRouting \
-        && cd QuantumRouting && mvn compile && cd .. && git clone https://github.com/sshi27/plot && cd plot && \
-        pip3 install -r requirements.txt && apt clean
+WORKDIR /root/QuantumRouting
+# The simulator writes plot data here even without a running plotter.
+RUN mkdir -p /root/plot
+COPY pom.xml ./
+COPY src/ ./src/
+RUN mvn -B -ntp compile
 
-WORKDIR  /root/
+RUN mkdir -p dist
+CMD ["bash"]

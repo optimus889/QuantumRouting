@@ -55,33 +55,28 @@ ls ../plot/dist
 
 ## 使用 Docker 无界面运行
 
-**现有 [Dockerfile](Dockerfile) 构建时会从原作者仓库下载源码。** 要验证本地修改，请使用上面的本机运行步骤。
+在仓库根目录执行下方命令。Docker 会复制本地的 `pom.xml` 和 `src/`，包括尚未提交的修改。修改后需要重新构建镜像。构建时会下载基础镜像和 Maven 依赖，无需克隆任何仓库。
 
-安装并启动 Docker 后，在仓库根目录执行以下命令。这里保留容器，以便仿真结束后取回图片。
+仅运行仿真无需安装 Python 绘图工具。如需生成图片，请先按上文安装绘图依赖，并在宿主机的仓库根目录运行 `(cd ../plot && python3 file-watcher.py) &`，启动已有的绘图工具。
 
 ```bash
 docker build -t quantum_routing .
-docker run -it --name quantum-demo quantum_routing bash
+mkdir -p dist ../plot
+docker run -it --rm \
+  -v "$PWD/dist:/root/QuantumRouting/dist" \
+  -v "$PWD/../plot:/root/plot" \
+  quantum_routing
 ```
 
-在容器内依次执行以下命令。启动仿真时，按提示输入 `Y` 并回车。等待图片生成后再退出容器。
+在容器内依次执行以下命令。遇到图形界面警告时，输入 `Y` 并回车。后两条命令用于生成绘图数据，请等上一张图绘制完成后再执行下一条。
 
 ```bash
-cd /root/plot
-python3 file-watcher.py &
-cd ../QuantumRouting
 mvn exec:java -Dexec.mainClass=quantum.Main
 mvn exec:java -Dexec.mainClass=quantum.AnalyticalPlot
 mvn exec:java -Dexec.mainClass=quantum.Plot
-ls /root/plot/dist
-exit
 ```
 
-回到宿主机后，复制图片到当前目录。再次使用同名容器时，可运行 `docker start -ai quantum-demo`。
-
-```bash
-docker cp quantum-demo:/root/plot/dist ./quantum-figures
-```
+退出容器后，仿真日志保留在宿主机的 `dist/`，绘图数据写入 `../plot/last-plot-data.json`。启用宿主机绘图工具后，图片保存在 `../plot/dist/`。
 
 ## 使用部分日志绘图
 
