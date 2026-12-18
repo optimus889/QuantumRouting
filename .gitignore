@@ -22,3 +22,7 @@ build
 /*.iws
 /classes
 /target
+
+.venv/
+__pycache__/
+*.pyc

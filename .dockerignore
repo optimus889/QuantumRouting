@@ -1,4 +1,15 @@
 **
 !pom.xml
 !src/
-!src/**
+!src/main/
+!src/main/java/
+!src/main/java/**
+!src/test/
+!src/test/java/
+!src/test/java/**
+!src/main/resources/
+!src/main/resources/config/
+!src/main/resources/config/*.json
+!src/main/python/
+!src/main/python/*.py
+!src/main/python/requirements.txt

@@ -1,0 +1,15 @@
+{
+  "seed": 19900111,
+  "trials": 1000,
+  "workers": 0,
+  "simpleTest": true,
+  "rounds": 1,
+  "nodes": [100, 50, 200, 400, 800],
+  "degree": [6, 5, 4, 3],
+  "p": [0.6, 0.3, 0.9, 0.1],
+  "q": [0.9, 0.8, 0.85, 0.95, 1.0],
+  "k": [3, 6, 0, 10000],
+  "pairs": [10, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "algorithms": ["Online", "Online-R", "CR", "SL", "Greedy_G", "Greedy_H"],
+  "extraAlgorithms": ["BotCap", "SumDist", "MultiMetric", "BotCap-R", "CR-R", "SumDist-R", "MultiMetric-R", "SL-R"]
+}

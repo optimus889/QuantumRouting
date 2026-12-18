@@ -1,141 +1,115 @@
 **English** | [简体中文](README.zh-CN.md)
 
-# Repo for *Concurrent Entanglement Routing for Quantum Networks: Model and Designs*
+# QuantumRouting
 
-## Abstract
+A Java 21 simulator and Python 3.12 analysis pipeline based on Shouqian Shi and Chen Qian’s [SIGCOMM 2020 paper](https://users.soe.ucsc.edu/~qian/papers/QuantumRouting.pdf) and [original simulator](https://github.com/sshi27/QuantumRouting). The model includes finite qubit budgets, parallel channels, probabilistic entanglement generation, swaps and recovery.
 
-Quantum entanglement enables a number of important applications such as quantum key distribution. Based on quantum entanglement, quantum networks are built to enable long-distance secret sharing between two remote communication parties. Establishing a multi-hop quantum entanglement exhibits a high failure rate and existing quantum networks rely on trusted repeater nodes to transmit quantum bits. However, when the scale of a quantum network increases, it is required to have end-to-end multi-hop quantum entanglements in order to deliver secret bits without letting the repeaters know the secret bits. This work focuses on the entanglement routing problem, whose objective is to build long-distance entanglements for the concurrent source-destination pairs through multiple hops. Different from existing works that analyzes the traditional routing techniques on special network topologies, we present a comprehensive entanglement routing model that reflects the differences between quantum networks and classical networks and a new entanglement routing algorithm that utilizes the unique properties of quantum networks. Evaluation results show that the proposed algorithm **Q-CAST** increases the number of successful long-distance entanglements by a big margin compared to other methods. The model and simulator developed by this work may encourage more network researchers to study the entanglement routing problem.
+## One-command launch
 
-Our paper will appear in ACM SIGCOMM 2020.  
+**A fresh full run uses 260,000 slots.** From the repository root, start with `--plan` to check the size or `demo` for a short end-to-end test. On Windows, double-clicking [run.bat](run.bat) starts the full run.
 
-**Paper Link:** https://users.soe.ucsc.edu/~qian/papers/QuantumRouting.pdf
+| Platform | Preview only | Short demo | Full experiment and plots |
+| --- | --- | --- | --- |
+| macOS / Linux | `./run.sh --plan` | `./run.sh demo` | `./run.sh` |
+| Windows Command Prompt | `run.bat --plan` | `run.bat demo` | `run.bat` |
+| Windows PowerShell | `.\run.ps1 --plan` | `.\run.ps1 demo` | `.\run.ps1` |
 
-## Repository Structure
+Omitting the argument selects `paper`. Use `sh run.sh` if the executable bit was lost. If PowerShell blocks scripts, use `.\run.bat demo` or `.\run.bat` in the same terminal.
 
-- `src/main/kotlin`         source code root. **Under this directory:**
-- `utils`                   utilities functions
-- `quantum/algorithm`       quantum routing algorithms, including Q-PASS, Q-CAST, SLMP, Greedy, and more
-- `quantum/topo`            abstractions for components in a quantum network: links, nodes, and the quantum network
-- `quantum/Visualizer.kt`   a graphical interface for easy algorithm debugging, comprehending, and improving. 
-- `quantum/Plot.kt`         generates all simulation figure data
-- `quantum/Analytical.kt`   generates all analytical figure data
+### Prerequisites and automatic setup
 
+- Install **JDK 21**, **Apache Maven** (3.9 or later recommended) and **Python 3.12** with `venv` and pip. The launchers check these tools and print setup errors. Only the plotting dependencies are installed automatically.
+- The scripts look for JDK 21 in `JAVA_HOME`, on `PATH` and in common installation directories. macOS also checks `java_home`. Make `mvn` available on `PATH`. The preview runs `mvn compile` and passes `--plan` to `quantum.Main` via Maven. It skips Python setup, the watcher, simulation and plotting.
+- For `demo` and `paper`, the launchers reuse a compatible `.venv`. On first use they select Python 3.12 (including `py -3.12` on Windows), create `.venv` and install [plotting requirements](src/main/python/requirements.txt) there. Set `PYTHON` to the interpreter path before first use to override detection. Rename an incompatible or incomplete `.venv` before retrying. On Debian/Ubuntu, install `python3.12-venv` if venv support is missing.
+- First use may need internet access for Maven and pip. Keep [run.py](run.py) beside the launchers. It checks the plotting dependencies and starts the watcher before compilation. Allow time and disk space for the detailed [full experiment](src/main/resources/config/paper.json) logs.
 
-## Hardware and Software requirements. 
+- Initial Online test on 50 nodes with p of 0.8 and 0.5 and 2–10 request pairs gives 2 × 9 × 1,000 = 18,000 slots.
+- One formal round varies node count, degree, p, q, k or request count individually. Six algorithms run on 27 settings and eight more run on the 10 request counts. This gives (27 × 6 + 10 × 8) × 1,000 = 242,000 slots.
 
-Hardware requirements: 
-A commodity server or a virtual/cloud/hosted server with the hardware:
-  - Internet access
-  - 16GiB RAM
-  - A powerful CPU, e.g., Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz
-  - 1.8GiB HDD/SSD available for logging and plotting
+The `demo` argument selects the [30-node demo](src/main/resources/config/demo.json) with 4 algorithms × 4 request counts × 20 slots = 320 slots and no initial test. Its output goes to `results/demo-reference`.
 
-Software requirements: 
-  - Any OS with lasted Docker and Git installed. For completeness, we put the installation steps later in the PS. 
+### What the launcher runs
 
-## Run demo with GUI
+The shell, batch and PowerShell launchers share one workflow. In full mode, the script starts a background Python watcher for `../plot/last-plot-data.json`, waits for it to be ready and runs these commands in order. You only need one terminal.
 
-```bash
-# 1. *This step is platform-specific* 
-# Install Java >= 8, maven >= 3.6, Python >= 3.8, for simulation, and install texlive and fonts [linuxlibertine & times new roman] for figure plotting. 
-# For Ubuntu >= 20.04
-apt install maven python3 python3-pip texlive fonts-linuxlibertine ttf-mscorefonts-installer -y
-# if you use other OSes: please try installing by yourself, or try our docker image without GUI. No influences on the final simulation results. 
-
-# 2. Download source codes
-git clone https://github.com/optimus889/QuantumRouting.git
-git clone https://github.com/sshi27/plot
-
-# 3. Run the plot daemon
-cd plot
-python3.8 -m pip install -r requirements.txt
-python3.8 file-watcher.py &
-
-# 4. Run simulations
-cd ../QuantumRouting
+```text
 mvn compile
-mvn exec:java -D"exec.mainClass"="quantum.Main"
-# A GUI window showing the routing process should appear, if a window system is properly set. 
-# Or a warning should appear, input `Y` and press [Enter] to continue. 
-
-# 5. Plot figures in our paper
-mvn exec:java -D"exec.mainClass"="quantum.AnalyticalPlot"
-mvn exec:java -D"exec.mainClass"="quantum.Plot"
-
-# 6. Figures are under ../plot/dist
-```
-
-## Run headless with Docker
-
-Run these commands from the repository root. Docker compiles the local `pom.xml` and `src/`, including uncommitted changes. Rebuild after editing them. The build downloads the base image and Maven dependencies without cloning any repositories.
-
-For figures, first start an existing plotter on the host with `(cd ../plot && python3 file-watcher.py) &` after installing its dependencies as described above. Simulation alone needs no Python plotter.
-
-```bash
-docker build -t quantum_routing .
-mkdir -p dist ../plot
-docker run -it --rm \
-  -v "$PWD/dist:/root/QuantumRouting/dist" \
-  -v "$PWD/../plot:/root/plot" \
-  quantum_routing
-```
-
-Inside the container, run the following commands in order. Enter `Y` at the GUI prompt. The last two commands generate plotting data. Wait for the plotter to finish each figure before generating the next one.
-
-```bash
 mvn exec:java -Dexec.mainClass=quantum.Main
 mvn exec:java -Dexec.mainClass=quantum.AnalyticalPlot
 mvn exec:java -Dexec.mainClass=quantum.Plot
 ```
 
-The host keeps logs in `dist/` and plot data in `../plot/last-plot-data.json`. The optional host plotter writes figures to `../plot/dist/`.
+The watcher renders initial figures while Main runs. Each stage reuses the same JSON file, so the launcher waits for the matching PNG and PDF files to finish before advancing. After the last render it closes its own watcher and lists the figures in `../plot/dist/`. A failure or Ctrl+C also closes that watcher. Avoid running a second watcher against the same directory. The launcher waits up to 10 minutes for watcher startup and for each batch acknowledgment. This timeout does not limit simulation time.
 
-## Hacking the code
-Each algorithm under `quantum/algorithm` directory is an individual algorithm, or a set of similar algorithms.
-Basically, you create a new routing algorithm in two steps: 
-1) Extend class `quantum.algorithm` or its existing subclasses
-2) Define the behaviors of a routing algorithm in P2 and P4, by implementing the three abstract methods: 
-```kotlin
-  abstract fun prepare()
-  abstract fun P2()
-  abstract fun P4()
-```
+The demo uses the same Maven entry points with its own configuration and output paths. It skips the initial tests and writes 7 theoretical and 4 demo figures to `results/demo-reference/plot/dist/`.
 
-You can refer to "GreedyHopRouting.kt" as a simple start point.
+## Live network and TXT journals
 
-## Plot with partial logging data
-A whole simulation round takes typically ~ 1 day on a powerful multi-core CPU (e.g. i7-7700), and each pass takes about 2 GiB of disk space for logging. 
-The current number of rounds is set to 1, which is enough for all simulation results and graph plotting. You can change the number of rounds at `src\main\kotlin\quantum\configs.kt:21`
+During the two initial Online tests the desktop window displays the actual 50-node network. Drag to pan, scroll to zoom and press `r` to reset. Magenta circles mark sources, blue circles mark destinations. Each node shows remaining and total qubits. Green links have an established entanglement. Red links have none. Labels show successful, assigned and total channels. Closing the window lets the simulation continue. Formal tasks and the short demo run without a window. A brief window at startup checks display support. If the display is unavailable, answer `Y` to continue or `N` to stop. Pass `--headless` to Java for unattended runs. Docker passes it by default.
 
-During a multi-round simulation, you can stop the simulation and still get the complete set of graphs, if a single round is completed (when a file `dist/50#2-0.9-3-0.6-6-10-CR.txt` exists). You can even stop anywhere and run plotting based on the current partial logs. Some points on the figures may be missing, though. 
+The default log directory is `dist/`. Both initial tests use `test-Online.txt`, so the second replaces the first. Both sets of initial curves are included in the plotting file. Each formal task writes one TXT journal with requests, paths, a separator and topology statistics. As in the original, a separator after the first two lines marks a completed task. Use a fresh directory when changing settings. Existing `results/paper/dist` logs can be plotted separately. CSV files are neither written nor required.
 
+The original shared random stream and default worker count are retained. Thread scheduling can change individual results. To reduce CPU usage for one run, use `JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=4 ./run.sh`. This leaves the number of slots unchanged.
 
-Detailed steps: 
-0. Keep the simulation running, just in case. And open another terminal, or press ctrl+z to halt the simulation without terminating it. 
+## Launch options and diagnostics
 
-1. Make sure the plotting script is running
+- After `mvn compile`, use `mvn exec:java "-Dexec.mainClass=quantum.Main" "-Dexec.args=50 100 --plan"` to preview a list of node counts. The first is the baseline. Omit `--plan` to run. The default remains `100 50 200 400 800`.
+- The terminal prints one `Established` line per slot. For example, `12⟷35 × 2` means two entangled pairs between nodes 12 and 35. Completed tasks print `skip` on resume.
+- `dist/route_storage.txt` holds cached route and cycle queries. Normal runs load the cache. Exhaustive queries through `Topo.getAllRoutes` and `Topo.getAllElementCycles` are separate and can be expensive on large networks.
+- Use Python's `src.main.python.records.parse_log(path)` for detailed request, main path, online/offline and recovery records. Plots use the configured rounds and ignore unrelated files.
+
+## Optional manual workflow
+
+For manual control, first run `./run.sh demo` on macOS or Linux to set up Python, then start the Python 3.12 watcher in one terminal from the repository root.
+
 ```bash
-ps aux | grep file-watcher
+.venv/bin/python -m src.main.python.plot --watch
 ```
-2. If something like "python file-watcher.py" is shown, then skip this step. Else, please run
+
+In another terminal with JDK 21, run each command separately. Wait for rendering to finish before advancing. Each stage replaces `../plot/last-plot-data.json`. The watcher writes PNG and PDF files to `../plot/dist/`. Stop the watcher with Ctrl+C.
+
 ```bash
-cd plot
-python3 file-watcher.py &
+MAVEN_SKIP_RC=true mvn compile
+MAVEN_SKIP_RC=true mvn exec:java -Dexec.mainClass=quantum.Main
+MAVEN_SKIP_RC=true mvn exec:java -Dexec.mainClass=quantum.AnalyticalPlot
+MAVEN_SKIP_RC=true mvn exec:java -Dexec.mainClass=quantum.Plot
+ls ../plot/dist
 ```
 
-3. Continue in the previous terminal: 
+To replot previous TXT journals without a watcher or a simulation, run the following from the project root. Omit `--input results/paper` for the default `dist/` directory.
+
 ```bash
-cd ../QuantumRouting
-mvn exec:java -D"exec.mainClass"="quantum.Plot"
+.venv/bin/python -m src.main.python.plot --input results/paper
 ```
 
-4. Find generated figures. 
+### Manual steps in Windows PowerShell
+
+After `.\run.bat demo`, run the watcher in one terminal. In a second terminal with JDK 21 selected, set `PYTHON` for the Maven plotting entry points. Wait for the watcher to finish each batch before running the next command. The Main command starts the full simulation.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.main.python.plot --watch
+```
+
+```powershell
+$env:PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+mvn compile
+mvn exec:java "-Dexec.mainClass=quantum.Main"
+mvn exec:java "-Dexec.mainClass=quantum.AnalyticalPlot"
+mvn exec:java "-Dexec.mainClass=quantum.Plot"
+Get-ChildItem ..\plot\dist
+```
+
+## Docker
+
+Build from local sources. The simulator runs the complete experiment without a display. Run the three plotting steps in order.
+
 ```bash
-cd ../plot/dist && ls
+mkdir -p dist ../plot
+docker build -t qr-sim .
+docker build --target plot -t qr-plot .
+docker run --rm qr-sim --plan
+docker run --rm -v "$PWD/dist:/app/dist" -v "$PWD/../plot:/plot" qr-sim
+docker run --rm -v "$PWD/../plot:/plot" qr-plot --render
+docker run --rm -v "$PWD/../plot:/plot" qr-plot --theory-only
+docker run --rm -v "$PWD/dist:/app/dist:ro" -v "$PWD/../plot:/plot" qr-plot
 ```
-
-
-## Authors
-
-- Shouqian Shi(sshi27@ucsc.edu)
-- Chen Qian(cqian12@ucsc.edu)

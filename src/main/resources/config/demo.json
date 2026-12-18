@@ -1,0 +1,15 @@
+{
+  "seed": 19900111,
+  "trials": 20,
+  "workers": 4,
+  "simpleTest": false,
+  "rounds": 1,
+  "nodes": [30],
+  "degree": [6],
+  "p": [0.6],
+  "q": [0.9],
+  "k": [3],
+  "pairs": [4, 1, 2, 3],
+  "algorithms": ["Online", "SL", "Greedy_H", "CR"],
+  "extraAlgorithms": []
+}
